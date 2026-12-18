@@ -1,0 +1,67 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+/* =========================header task========================= */
+h1 {
+  font-size: 60px;
+}
+.button-logo svg:hover {
+  transform: scale(1.05);
+  color: rgb(119, 117, 117);
+  transition: 2s;
+}
+/* ======================navigation============================ */
+.btn-tracker a,
+.btn-daily a {
+  text-decoration: none;
+}
+#btn-tracker-style,
+#btn-tracker-style-d {
+  width: 50%;
+  background-color: black;
+  border-radius: 20px;
+  outline: none;
+  border: 1px solid black;
+  text-decoration: none !important;
+  color: white !important;
+}
+#btn-tracker-style-a,
+#btn-tracker-style-a-d {
+  text-decoration: none !important;
+  color: white !important;
+}
+/* =======================new tasks======================= */
+.container-add-new-tasks {
+  border: 1px solid rgb(230, 229, 229);
+  box-shadow: 3px 3px 6px 0px rgb(230, 229, 229);
+}
+.title-new-task {
+  font-size: 20px;
+}
+.input-name-task {
+  outline: none;
+  border: 1px solid rgb(230, 229, 229);
+}
+.add-new-task {
+  font-size: 14px;
+}
+.select-option {
+  outline: none;
+  border: 1px solid rgb(218, 216, 216);
+  color: rgb(53, 53, 53);
+  display: flex;
+  gap: 20px;
+}
+/* ========================== card task================================= */
+.p-card-task {
+  font-size: 14px;
+  font-weight: 600;
+}
+.button-delete {
+  background: rgb(247, 213, 213);
+}
+.check-task-style {
+  accent-color: black;
+}
