@@ -17,9 +17,11 @@ btnDaily.addEventListener("click", (e) => {
 const taskForm = document.querySelector("#task-form");
 const taskInput = document.querySelector("#task-input");
 const taskCatagory = document.querySelector("#task-catogory");
-let arrTask = [];
+let arrTask = JSON.parse(localStorage.getItem("tasks")) || [];
 const clearBtn = document.querySelector(".clear-button");
 const containerTask = document.querySelector(".container-cards-task");
+let activeTask = null;
+let intervalTask = null;
 taskForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const inputValue = taskInput.value.trim();
@@ -33,8 +35,10 @@ taskForm.addEventListener("submit", (e) => {
     title: inputValue,
     catagory: catagoryValue,
     complete: false,
+    time: 0,
   };
   arrTask.push(newTask);
+  saveTasks();
   renderTasks(arrTask);
   taskInput.value = "";
   taskCatagory.value = "";
@@ -51,7 +55,7 @@ function renderTasks(arr) {
     arr.forEach((el) => {
       containerTask.innerHTML += `
           <div
-            class="card-task p-4 rounded-2 d-flex justify-content-between align-items-center bg-light"
+            class="card-task p-4 rounded-2 d-flex justify-content-between align-items-center bg-light ${activeTask === el.id ? "active-task" : ""}"
           >
             <div class="name-task d-flex gap-1">
               <div class="check-box">
@@ -71,6 +75,11 @@ function renderTasks(arr) {
             </div></label
           >
             </div>
+            <div class="d-flex gap-2 align-items-center">
+            <span>${formatingTime(el.time)}</span>
+    <button class="btn border border-danger text-danger" onclick="toggleTime(${el.id})" ${el.complete ? "disabled" : ""}>
+     ${activeTask === el.id ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>'}
+    </button>
             <div
               class="button-delete p-1 rounded-2 border border-danger text-danger"
               data-id="${el.id}"
@@ -89,30 +98,80 @@ function renderTasks(arr) {
                 />
               </svg>
             </div>
+            </div>
           </div>
   `;
     });
   }
 }
 function toggleCheck(id) {
+  if (activeTask === id) {
+    stopTimer();
+  }
   const addComplete = document.querySelector(".details-new-task");
   arrTask.forEach((element) => {
     if (element.id === id) {
       element.complete = !element.complete;
     }
   });
+  saveTasks();
   renderTasks(arrTask);
 }
 function deleteTask(id) {
+  if (!confirm("Are you sure you want delete this task")) return;
+  if (activeTask === id) {
+    stopTimer();
+  }
   arrTask = arrTask.filter((task) => {
     return task.id !== id;
   });
+  saveTasks();
   renderTasks(arrTask);
 }
 renderTasks(arrTask);
 clearBtn.addEventListener("click", () => {
+  let completTask = arrTask.some((task) => {
+    return task.complete === true;
+  });
+  if (!completTask) {
+    return alert("No exsist complete task");
+  }
+  if (!confirm("Are yor sure you want delete complete tasks")) return;
   arrTask = arrTask.filter((complet) => {
     return complet.complete === false;
   });
+  saveTasks();
   renderTasks(arrTask);
 });
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(arrTask));
+}
+function formatingTime(totalsecond) {
+  let h = Math.floor(totalsecond / 3600);
+  let m = Math.floor((totalsecond % 3600) / 60);
+  let s = totalsecond % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function toggleTime(id) {
+  if (activeTask === id) {
+    stopTimer();
+    saveTasks();
+    renderTasks(arrTask);
+
+    return;
+  }
+  stopTimer();
+  activeTask = id;
+  intervalTask = setInterval(() => {
+    let task = arrTask.find((task) => {
+      return task.id === id;
+    });
+    task.time += 1;
+    saveTasks();
+    renderTasks(arrTask);
+  }, 1000);
+}
+function stopTimer() {
+  clearInterval(intervalTask);
+  activeTask = null;
+}
